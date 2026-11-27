@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yoyooni.home</title>
+<meta name="description" content="(전)마케터/개발자의 신혼집 꾸미기 · 여행 추천템">
+<meta property="og:title" content="yoyooni.home">
+<meta property="og:description" content="신혼집 꾸미기 · 여행 추천템 모음">
+<meta property="og:image" content="img/profile.webp">
+<link rel="icon" href="img/profile.webp">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script>
+  // ── 설정 ─────────────────────────────────────────────
+  // GA4 측정 ID (G-로 시작). 비워두면 추적 안 함.
+  window.GA_ID = "";
+  // 구글 시트 "웹에 게시 → CSV" 주소. 비워두면 links.csv 사용.
+  window.SHEET_CSV_URL = "";
+  // ────────────────────────────────────────────────────
+  if (window.GA_ID) {
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=" + window.GA_ID;
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag("js", new Date());
+    gtag("config", window.GA_ID);
+  }
+</script>
+<style>
+  :root {
+    --bg: #f0f0f3;
+    --card: #ffffff;
+    --text: #1f1f23;
+    --sub: #6b6b75;
+    --line: #e4e4ea;
+    --cover-a: #ffe1e6;
+    --cover-b: #fff2f4;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: #5b5a64;
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 440px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background: var(--bg);
+  }
+  .cover {
+    height: 168px;
+    background: radial-gradient(120% 100% at 50% 0%, var(--cover-a), var(--cover-b));
+  }
+  .profile {
+    margin-top: -40px;
+    text-align: center;
+    padding: 0 16px;
+  }
+  .profile img {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #fff;
+  }
+  .profile h1 { font-size: 20px; margin: 12px 0 0; }
+  main { padding: 24px 16px 8px; }
+  .wide {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--card);
+    border-radius: 12px;
+    padding: 8px;
+    margin-bottom: 24px;
+    text-decoration: none; color: inherit;
+  }
+  .wide img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; flex: none; }
+  .wide .t { flex: 1; text-align: center; font-size: 14px; font-weight: 500; padding-right: 60px; word-break: keep-all; }
+  .wide .d { display: block; font-size: 12px; color: var(--sub); font-weight: 400; margin-top: 2px; }
+  section { margin-bottom: 32px; }
+  section h2 { font-size: 15px; text-align: center; margin: 0 0 12px; }
+  .grid { display: grid; gap: 8px; }
+  .grid.g3 { grid-template-columns: repeat(3, 1fr); }
+  .grid.g2 { grid-template-columns: repeat(2, 1fr); }
+  .item {
+    background: var(--card);
+    border-radius: 10px;
+    overflow: hidden;
+    text-decoration: none; color: inherit;
+    display: flex; flex-direction: column;
+  }
+  .item .ph {
+    aspect-ratio: 1;
+    background: #e9e9ee center/cover no-repeat;
+    display: grid; place-items: center;
+    font-size: 28px; font-weight: 700; color: #b9b9c3;
+  }
+  .item .t { font-size: 13px; font-weight: 600; text-align: center; padding: 10px 6px 0; line-height: 1.4; word-break: keep-all; }
+  .item .d { font-size: 12px; color: var(--sub); text-align: center; padding: 4px 6px 12px; line-height: 1.4; word-break: keep-all; }
+  .item .t:last-child { padding-bottom: 12px; }
+  .wide:active, .item:active { opacity: .7; }
+  footer {
+    padding: 8px 20px 40px;
+    font-size: 11px; line-height: 1.6;
+    color: #8c8c96; text-align: center; word-break: keep-all;
+  }
+  .empty { text-align: center; color: var(--sub); font-size: 14px; padding: 40px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="cover"></div>
+  <div class="profile">
+    <img src="img/profile.webp" alt="">
+    <h1>yoyooni.home</h1>
+  </div>
+  <main id="links"><p class="empty">불러오는 중…</p></main>
+  <footer>
+    이 페이지의 일부 링크는 쿠팡 파트너스 등 제휴 마케팅 활동의 일환으로,<br>
+    구매 시 이에 따른 일정액의 수수료를 제공받습니다.<br>
+    방문 통계를 위해 Google Analytics를 사용합니다.
+  </footer>
+</div>
+
+<script>
+  // 따옴표·쉼표·줄바꿈이 섞인 CSV도 읽을 수 있는 파서
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], cell = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+        else if (c === '"') q = false;
+        else cell += c;
+      } else if (c === '"') q = true;
+      else if (c === ",") { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell); rows.push(row); row = []; cell = "";
+      } else cell += c;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    const head = rows.shift().map((h) => h.trim().toLowerCase());
+    return rows
+      .filter((r) => r.some((v) => v.trim()))
+      .map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] || "").trim()])));
+  }
+
+  async function loadRows() {
+    if (window.SHEET_CSV_URL) {
+      try {
+        const res = await fetch(window.SHEET_CSV_URL, { cache: "no-store" });
+        if (res.ok) return parseCSV(await res.text());
+      } catch (e) {}
+    }
+    const res = await fetch("links.csv", { cache: "no-store" });
+    return parseCSV(await res.text());
+  }
+
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  function linkFor(row, cls) {
+    const a = el("a", cls);
+    a.href = row.url;
+    a.rel = "noopener sponsored";
+    a.dataset.title = row.title;
+    a.dataset.section = row.section || "(링크)";
+    return a;
+  }
+
+  function render(rows) {
+    const root = document.getElementById("links");
+    root.innerHTML = "";
+    const visible = rows.filter((r) => r.url && r.title && !/^(n|no|x|숨김)$/i.test(r.show || ""));
+    if (!visible.length) { root.append(el("p", "empty", "아직 등록된 링크가 없어요")); return; }
+
+    // 시트 순서를 유지하면서 섹션별로 묶기 (섹션이 비어 있으면 가로형 단독 링크)
+    const blocks = [];
+    for (const r of visible) {
+      const last = blocks[blocks.length - 1];
+      if (r.section && last && last.section === r.section) last.items.push(r);
+      else blocks.push({ section: r.section, items: [r] });
+    }
+
+    for (const b of blocks) {
+      if (!b.section) {
+        for (const r of b.items) {
+          const a = linkFor(r, "wide");
+          if (r.image) { const img = el("img"); img.src = r.image; img.alt = ""; img.loading = "lazy"; a.append(img); }
+          const t = el("span", "t", r.title);
+          if (r.desc) t.append(el("span", "d", r.desc));
+          a.append(t);
+          root.append(a);
+        }
+        continue;
+      }
+      const sec = el("section");
+      sec.append(el("h2", "", b.section));
+      const grid = el("div", "grid " + (b.items.length >= 3 ? "g3" : "g2"));
+      for (const r of b.items) {
+        const a = linkFor(r, "item");
+        const ph = el("div", "ph");
+        if (r.image) ph.style.backgroundImage = `url("${r.image.replace(/"/g, "%22")}")`;
+        else ph.textContent = r.title.slice(0, 1);
+        a.append(ph, el("div", "t", r.title));
+        if (r.desc) a.append(el("div", "d", r.desc));
+        grid.append(a);
+      }
+      sec.append(grid);
+      root.append(sec);
+    }
+  }
+
+  // 클릭 추적: GA4 select_item 이벤트 (상품명·섹션·제휴사)
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-title]");
+    if (!a || !window.gtag || !window.GA_ID) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) {
+      send(a);
+      return;
+    }
+    e.preventDefault();
+    let gone = false;
+    const go = () => { if (!gone) { gone = true; location.href = a.href; } };
+    send(a, go);
+    setTimeout(go, 500);
+  });
+
+  function send(a, callback) {
+    const host = new URL(a.href).hostname.replace(/^www\./, "");
+    gtag("event", "select_item", {
+      item_list_name: a.dataset.section,
+      link_title: a.dataset.title,
+      link_section: a.dataset.section,
+      link_domain: host,
+      items: [{ item_id: a.href, item_name: a.dataset.title, item_list_name: a.dataset.section, affiliation: host }],
+      transport_type: "beacon",
+      event_callback: callback,
+    });
+  }
+
+  loadRows().then(render).catch(() => {
+    document.getElementById("links").innerHTML = '<p class="empty">링크를 불러오지 못했어요</p>';
+  });
+</script>
+</body>
+</html>
