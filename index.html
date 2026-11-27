@@ -13,7 +13,7 @@
 <script>
   // ── 설정 ─────────────────────────────────────────────
   // GA4 측정 ID (G-로 시작). 비워두면 추적 안 함.
-  window.GA_ID = "";
+  window.GA_ID = "G-J0PFH3YKZG";
   // 구글 시트 "웹에 게시 → CSV" 주소. 비워두면 links.csv 사용.
   window.SHEET_CSV_URL = "";
   // ────────────────────────────────────────────────────
@@ -68,6 +68,13 @@
     background: #fff;
   }
   .profile h1 { font-size: 20px; margin: 12px 0 0; }
+  .biz {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 14px; padding: 8px 12px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+    font-size: 13px; font-weight: 500; color: var(--text); text-decoration: none;
+  }
+  .biz svg { width: 16px; height: 16px; }
   main { padding: 24px 16px 8px; }
   .wide {
     display: flex; align-items: center; gap: 12px;
@@ -116,6 +123,10 @@
   <div class="profile">
     <img src="img/profile.webp" alt="">
     <h1>yoyooni.home</h1>
+    <a class="biz" href="mailto:2514o_o@naver.com?subject=%5B%EB%B9%84%EC%A6%88%EB%8B%88%EC%8A%A4%20%EC%A0%9C%EC%95%88%5D%20" data-title="비즈니스 제안" data-section="(프로필)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+      비즈니스 제안
+    </a>
   </div>
   <main id="links"><p class="empty">불러오는 중…</p></main>
   <footer>
