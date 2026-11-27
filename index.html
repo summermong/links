@@ -39,6 +39,8 @@
     --line: #e4e4ea;
     --cover-a: #ffe1e6;
     --cover-b: #fff2f4;
+    --scale: 1;
+    --radius: 10px;
   }
   @font-face {
     font-family: "NeoDunggeunmo Pro";
@@ -76,36 +78,36 @@
     object-fit: cover;
     background: #fff;
   }
-  .profile h1 { font-size: 20px; margin: 12px 0 0; }
-  .profile .bio { font-size: 13px; color: var(--sub); margin: 6px 0 0; white-space: pre-line; }
+  .profile h1 { font-size: calc(20px * var(--scale)); margin: 12px 0 0; }
+  .profile .bio { font-size: calc(13px * var(--scale)); color: var(--sub); margin: 6px 0 0; white-space: pre-line; }
   .biz[hidden], .profile .bio:empty { display: none; }
   .biz {
     display: inline-flex; align-items: center; gap: 6px;
     margin-top: 14px; padding: 8px 12px;
-    background: var(--card); border: 1px solid var(--line); border-radius: 8px;
-    font-size: 13px; font-weight: 500; color: var(--text); text-decoration: none;
+    background: var(--card); border: 1px solid var(--line); border-radius: calc(var(--radius) * .8);
+    font-size: calc(13px * var(--scale)); font-weight: 500; color: var(--text); text-decoration: none;
   }
   .biz svg { width: 16px; height: 16px; }
   main { padding: 24px 16px 8px; }
   .wide {
     display: flex; align-items: center; gap: 12px;
     background: var(--card);
-    border-radius: 12px;
+    border-radius: calc(var(--radius) * 1.2);
     padding: 8px;
     margin-bottom: 24px;
     text-decoration: none; color: inherit;
   }
-  .wide img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; flex: none; }
-  .wide .t { flex: 1; text-align: center; font-size: 14px; font-weight: 500; padding-right: 60px; word-break: keep-all; }
-  .wide .d { display: block; font-size: 12px; color: var(--sub); font-weight: 400; margin-top: 2px; }
+  .wide img { width: 60px; height: 60px; border-radius: calc(var(--radius) * .8); object-fit: cover; flex: none; }
+  .wide .t { flex: 1; text-align: center; font-size: calc(14px * var(--scale)); font-weight: 500; padding-right: 60px; word-break: keep-all; }
+  .wide .d { display: block; font-size: calc(12px * var(--scale)); color: var(--sub); font-weight: 400; margin-top: 2px; }
   section { margin-bottom: 32px; }
-  section h2 { font-size: 15px; text-align: center; margin: 0 0 12px; }
+  section h2 { font-size: calc(15px * var(--scale)); text-align: center; margin: 0 0 12px; }
   .grid { display: grid; gap: 8px; }
   .grid.g3 { grid-template-columns: repeat(3, 1fr); }
   .grid.g2 { grid-template-columns: repeat(2, 1fr); }
   .item {
     background: var(--card);
-    border-radius: 10px;
+    border-radius: var(--radius);
     overflow: hidden;
     text-decoration: none; color: inherit;
     display: flex; flex-direction: column;
@@ -114,18 +116,18 @@
     aspect-ratio: 1;
     background: #e9e9ee center/cover no-repeat;
     display: grid; place-items: center;
-    font-size: 28px; font-weight: 700; color: #b9b9c3;
+    font-size: calc(28px * var(--scale)); font-weight: 700; color: #b9b9c3;
   }
-  .item .t { font-size: 13px; font-weight: 600; text-align: center; padding: 10px 6px 0; line-height: 1.4; word-break: keep-all; }
-  .item .d { font-size: 12px; color: var(--sub); text-align: center; padding: 4px 6px 12px; line-height: 1.4; word-break: keep-all; }
+  .item .t { font-size: calc(13px * var(--scale)); font-weight: 600; text-align: center; padding: 10px 6px 0; line-height: 1.4; word-break: keep-all; }
+  .item .d { font-size: calc(12px * var(--scale)); color: var(--sub); text-align: center; padding: 4px 6px 12px; line-height: 1.4; word-break: keep-all; }
   .item .t:last-child { padding-bottom: 12px; }
   .wide:active, .item:active { opacity: .7; }
   footer {
     padding: 8px 20px 40px;
-    font-size: 11px; line-height: 1.6;
+    font-size: calc(11px * var(--scale)); line-height: 1.6;
     color: #8c8c96; text-align: center; word-break: keep-all;
   }
-  .empty { text-align: center; color: var(--sub); font-size: 14px; padding: 40px 0; }
+  .empty { text-align: center; color: var(--sub); font-size: calc(14px * var(--scale)); padding: 40px 0; }
 </style>
 </head>
 <body>
@@ -221,6 +223,17 @@
     if (/^#[0-9a-f]{3,8}$/i.test(cfg["배경 색"] || "")) {
       document.documentElement.style.setProperty("--bg", cfg["배경 색"]);
     }
+    const root = document.documentElement.style;
+    const SIZES = { "아주 작게": 0.85, "작게": 0.92, "보통": 1, "크게": 1.1, "아주 크게": 1.2 };
+    const size = (cfg["글자 크기"] || "").trim();
+    const scale = SIZES[size] ?? (/^\d+%?$/.test(size) ? parseInt(size, 10) / 100 : null);
+    if (scale && scale >= 0.5 && scale <= 2) root.setProperty("--scale", scale);
+    const isColor = (v) => /^#[0-9a-f]{3,8}$/i.test(v || "");
+    if (isColor(cfg["글자 색"])) root.setProperty("--text", cfg["글자 색"]);
+    if (isColor(cfg["카드 색"])) root.setProperty("--card", cfg["카드 색"]);
+    const RADIUS = { "각지게": "0px", "살짝 둥글게": "6px", "둥글게": "10px", "아주 둥글게": "20px" };
+    if (RADIUS[(cfg["모서리"] || "").trim()]) root.setProperty("--radius", RADIUS[cfg["모서리"].trim()]);
+
     const font = FONTS[(cfg["글꼴"] || "").trim().toLowerCase()];
     if (font && font.local) {
       document.body.style.fontFamily = `"${font.local}", Pretendard, sans-serif`;
