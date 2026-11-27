@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>링크 관리</title>
+<link rel="icon" href="img/profile.webp">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script>
+  // Apps Script 웹 앱 주소 (…/exec)
+  window.API_URL = "https://script.google.com/macros/s/AKfycbxU07LC-kvq-hWQ9GOA-hxDz_8GwbAehoHql8y6i0wCz9g98d-fx3mwLg3EMfFwjbKMXA/exec";
+</script>
+<style>
+  :root {
+    --bg: #f4f4f7;
+    --card: #fff;
+    --text: #1f1f23;
+    --sub: #6b6b75;
+    --line: #e4e4ea;
+    --accent: #ff6f8e;
+    --accent-ink: #fff;
+    --danger: #e5484d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    font-size: 15px; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 0 16px 120px; }
+  header {
+    position: sticky; top: 0; z-index: 5;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(8px);
+    padding: 14px 0 0;
+  }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .top h1 { font-size: 18px; margin: 0; }
+  .top a { font-size: 13px; color: var(--sub); }
+  .tabs { display: flex; gap: 4px; margin-top: 12px; border-bottom: 1px solid var(--line); }
+  .tabs button {
+    flex: 1; padding: 10px 0; border: 0; background: none; font: inherit; font-weight: 600;
+    color: var(--sub); border-bottom: 2px solid transparent; cursor: pointer;
+  }
+  .tabs button[aria-selected="true"] { color: var(--text); border-color: var(--text); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--card); font-weight: 600; cursor: pointer; text-decoration: none; color: var(--text);
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.danger { color: var(--danger); }
+  .btn.block { width: 100%; }
+  .btn:disabled { opacity: .5; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--card); cursor: pointer; display: inline-grid; place-items: center; font-size: 15px; flex: none;
+  }
+  .icon-btn:disabled { opacity: .35; }
+  .panel { display: none; padding-top: 16px; }
+  .panel.on { display: block; }
+  .sec-title { font-size: 13px; color: var(--sub); font-weight: 600; margin: 20px 4px 8px; }
+  .row {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--card); border-radius: 12px; padding: 10px; margin-bottom: 8px;
+  }
+  .row.hidden { opacity: .5; }
+  .thumb {
+    width: 52px; height: 52px; border-radius: 8px; flex: none;
+    background: #e9e9ee center/cover no-repeat;
+    display: grid; place-items: center; color: #b0b0ba; font-weight: 700;
+  }
+  .row .info { flex: 1; min-width: 0; cursor: pointer; }
+  .row .t { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .d { font-size: 12px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .row .moves { display: flex; flex-direction: column; gap: 4px; }
+  .row .moves .icon-btn { width: 30px; height: 26px; font-size: 12px; }
+  label.f { display: block; margin-bottom: 14px; }
+  label.f > span { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  label.f small { display: block; font-size: 12px; color: var(--sub); margin-top: 4px; font-weight: 400; }
+  input[type=text], input[type=url], input[type=email], input[type=password], select, textarea {
+    width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card);
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent) 50%, transparent); outline-offset: 0; }
+  .inline { display: flex; gap: 8px; align-items: center; }
+  .inline > input { flex: 1; min-width: 0; }
+  .imgfield { display: flex; gap: 10px; align-items: center; }
+  .imgfield .thumb { width: 64px; height: 64px; }
+  .imgfield .col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .color { display: flex; gap: 8px; align-items: center; }
+  .color input[type=color] { width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: none; flex: none; }
+  .switch { display: flex; align-items: center; justify-content: space-between; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; }
+  .switch input { width: 20px; height: 20px; }
+  dialog {
+    width: min(560px, 100%); max-height: 92vh; border: 0; border-radius: 16px 16px 0 0;
+    padding: 0; margin: auto auto 0; background: var(--bg); color: var(--text);
+  }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  dialog .head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 1; }
+  dialog .head h2 { font-size: 16px; margin: 0; }
+  dialog .body { padding: 16px; }
+  dialog .foot { display: flex; gap: 8px; padding: 0 16px 20px; }
+  dialog .foot .btn { flex: 1; }
+  .login { max-width: 360px; margin: 18vh auto 0; text-align: center; padding: 0 16px; }
+  .login img { width: 72px; height: 72px; border-radius: 50%; }
+  .login h1 { font-size: 18px; margin: 12px 0 20px; }
+  .login p.err { color: var(--danger); font-size: 13px; min-height: 18px; }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px);
+    background: #1f1f23; color: #fff; padding: 12px 16px; border-radius: 12px; font-size: 14px;
+    opacity: 0; pointer-events: none; transition: .2s; z-index: 50; width: max-content; max-width: calc(100% - 32px); text-align: center;
+  }
+  .toast.on { opacity: 1; transform: translateX(-50%); }
+  .busy { position: fixed; inset: 0; background: rgba(255,255,255,.5); display: none; place-items: center; z-index: 40; }
+  .busy.on { display: grid; }
+  .spinner { width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .empty { text-align: center; color: var(--sub); padding: 30px 0; }
+  .note { font-size: 12px; color: var(--sub); text-align: center; margin: 16px 0 0; line-height: 1.6; }
+  .fab { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 30%); }
+  .fab .btn { max-width: 528px; margin: 0 auto; display: flex; }
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login" hidden>
+  <img src="img/profile.webp" alt="">
+  <h1>링크 관리</h1>
+  <form id="loginForm">
+    <input type="password" id="pw" placeholder="비밀번호" autocomplete="current-password" required>
+    <p class="err" id="loginErr"></p>
+    <button class="btn primary block" type="submit">들어가기</button>
+  </form>
+</div>
+
+<div id="appView" hidden>
+  <div class="wrap">
+    <header>
+      <div class="top">
+        <h1>링크 관리</h1>
+        <div class="inline">
+          <a href="./" target="_blank" rel="noopener">페이지 보기 ↗</a>
+          <a href="#" id="logout">로그아웃</a>
+        </div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="links">링크</button>
+        <button role="tab" aria-selected="false" data-tab="design">디자인</button>
+      </div>
+    </header>
+
+    <section class="panel on" id="panel-links">
+      <div id="linkList"></div>
+      <p class="note">순서는 ▲▼로 바꿔요. 같은 섹션끼리 붙어 있어야 한 묶음으로 보여요.<br>저장하면 1~5분 뒤 페이지에 반영돼요.</p>
+    </section>
+
+    <section class="panel" id="panel-design">
+      <form id="designForm">
+        <label class="f"><span>이름</span><input type="text" name="이름"></label>
+        <label class="f"><span>소개</span><input type="text" name="소개" placeholder="이름 아래 한 줄 (비워도 돼요)"></label>
+        <div class="f"><label class="f" style="margin:0"><span>프로필 사진</span></label>
+          <div class="imgfield" data-img="프로필 사진"></div></div>
+        <div class="f" style="margin-top:14px"><label class="f" style="margin:0"><span>배경 사진</span></label>
+          <div class="imgfield" data-img="배경 사진"></div>
+          <small style="display:block;font-size:12px;color:var(--sub);margin-top:4px">비우면 분홍 그라데이션이에요</small></div>
+        <label class="f" style="margin-top:14px"><span>글꼴</span>
+          <select name="글꼴">
+            <option>네오둥근모</option><option>Pretendard</option><option>고운돋움</option><option>고운바탕</option>
+            <option>나눔고딕</option><option>나눔명조</option><option>주아</option><option>개구</option><option>노토산스</option>
+          </select></label>
+        <label class="f"><span>글자 크기</span>
+          <select name="글자 크기"><option>아주 작게</option><option>작게</option><option>보통</option><option>크게</option><option>아주 크게</option></select></label>
+        <label class="f"><span>모서리</span>
+          <select name="모서리"><option>각지게</option><option>살짝 둥글게</option><option>둥글게</option><option>아주 둥글게</option></select></label>
+        <div class="f"><label class="f" style="margin:0"><span>배경 색</span></label><div class="color" data-color="배경 색"></div></div>
+        <div class="f" style="margin-top:14px"><label class="f" style="margin:0"><span>글자 색</span></label><div class="color" data-color="글자 색"></div></div>
+        <div class="f" style="margin-top:14px"><label class="f" style="margin:0"><span>카드 색</span></label><div class="color" data-color="카드 색"></div></div>
+        <label class="f" style="margin-top:14px"><span>이메일 (📧 아이콘)</span><input type="email" name="이메일" placeholder="비우면 아이콘 숨김"></label>
+      </form>
+      <p class="note">저장하면 1~5분 뒤 페이지에 반영돼요.</p>
+    </section>
+  </div>
+  <div class="fab"><button class="btn primary block" id="fabBtn">+ 링크 추가</button></div>
+</div>
+
+<dialog id="editor">
+  <form method="dialog" id="editForm">
+    <div class="head"><h2 id="editTitle">링크 추가</h2><button class="icon-btn" value="cancel" formnovalidate aria-label="닫기">✕</button></div>
+    <div class="body">
+      <label class="f"><span>링크 주소</span>
+        <div class="inline"><input type="url" name="url" placeholder="https://" required><button type="button" class="btn" id="fetchBtn">불러오기</button></div>
+        <small>불러오기를 누르면 상품명과 대표 이미지를 채워봐요 (안 되는 사이트도 있어요)</small></label>
+      <label class="f"><span>상품명</span><input type="text" name="title" required></label>
+      <label class="f"><span>한 줄 설명</span><input type="text" name="desc" placeholder="예: 10만원대 가성비"></label>
+      <label class="f"><span>섹션</span><input type="text" name="section" list="sections" placeholder="비우면 가로로 긴 단독 카드">
+        <datalist id="sections"></datalist></label>
+      <div class="f"><label class="f" style="margin:0"><span>이미지</span></label><div class="imgfield" data-img="image"></div></div>
+      <label class="switch" style="margin-top:14px"><span>페이지에 보이기</span><input type="checkbox" name="show" checked></label>
+    </div>
+    <div class="foot">
+      <button type="button" class="btn danger" id="deleteBtn">삭제</button>
+      <button class="btn primary" value="save" id="saveBtn">저장</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="busy" id="busy"><div class="spinner"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+  const $ = (s, r = document) => r.querySelector(s);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} },
+  };
+  let password = store.get("linkAdminPw") || "";
+  let state = { links: [], settings: {} };
+  let editingIndex = -1;
+  let tab = "links";
+
+  function imageURL(v) {
+    const m = (v || "").match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
+    return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1200` : v;
+  }
+
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => t.classList.remove("on"), 2600);
+  }
+
+  async function api(action, payload = {}) {
+    $("#busy").classList.add("on");
+    try {
+      const res = await fetch(window.API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, password, ...payload }),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "실패했어요");
+      return data;
+    } finally {
+      $("#busy").classList.remove("on");
+    }
+  }
+
+  // ── 로그인 ──
+  async function enter() {
+    try {
+      const data = await api("load");
+      store.set("linkAdminPw", password);
+      state = { links: data.links, settings: data.settings };
+      $("#loginView").hidden = true;
+      $("#appView").hidden = false;
+      renderLinks();
+      fillDesign();
+    } catch (e) {
+      store.set("linkAdminPw", null);
+      $("#appView").hidden = true;
+      $("#loginView").hidden = false;
+      $("#loginErr").textContent = password ? e.message : "";
+    }
+  }
+  $("#loginForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    password = $("#pw").value;
+    enter();
+  });
+  $("#logout").addEventListener("click", (e) => {
+    e.preventDefault();
+    password = "";
+    store.set("linkAdminPw", null);
+    location.reload();
+  });
+
+  // ── 탭 ──
+  document.querySelectorAll(".tabs button").forEach((b) =>
+    b.addEventListener("click", () => {
+      tab = b.dataset.tab;
+      document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", x === b));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("on", p.id === "panel-" + tab));
+      $("#fabBtn").textContent = tab === "links" ? "+ 링크 추가" : "디자인 저장";
+    })
+  );
+  $("#fabBtn").addEventListener("click", () => (tab === "links" ? openEditor(-1) : saveDesign()));
+
+  // ── 링크 목록 ──
+  function thumbEl(row) {
+    const d = document.createElement("div");
+    d.className = "thumb";
+    if (row.image) d.style.backgroundImage = `url("${imageURL(row.image).replace(/"/g, "%22")}")`;
+    else d.textContent = (row.title || "?").slice(0, 1);
+    return d;
+  }
+
+  function renderLinks() {
+    const list = $("#linkList");
+    list.innerHTML = "";
+    if (!state.links.length) {
+      list.innerHTML = '<p class="empty">아직 링크가 없어요. 아래 버튼으로 추가해 보세요.</p>';
+      return;
+    }
+    let lastSection = null;
+    state.links.forEach((row, i) => {
+      const sec = row.section || "";
+      if (sec !== lastSection) {
+        const h = document.createElement("div");
+        h.className = "sec-title";
+        h.textContent = sec || "단독 카드";
+        list.append(h);
+        lastSection = sec;
+      }
+      const el = document.createElement("div");
+      el.className = "row" + (/^(n|no|x|숨김)$/i.test(row.show || "") ? " hidden" : "");
+      const info = document.createElement("div");
+      info.className = "info";
+      info.innerHTML = '<div class="t"></div><div class="d"></div>';
+      info.querySelector(".t").textContent = row.title || "(제목 없음)";
+      info.querySelector(".d").textContent = (/^(n|no|x|숨김)$/i.test(row.show || "") ? "숨김 · " : "") + (row.desc || row.url);
+      info.addEventListener("click", () => openEditor(i));
+      const moves = document.createElement("div");
+      moves.className = "moves";
+      moves.innerHTML = '<button class="icon-btn" aria-label="위로">▲</button><button class="icon-btn" aria-label="아래로">▼</button>';
+      const [up, down] = moves.querySelectorAll("button");
+      up.disabled = i === 0;
+      down.disabled = i === state.links.length - 1;
+      up.addEventListener("click", () => move(i, -1));
+      down.addEventListener("click", () => move(i, 1));
+      el.append(thumbEl(row), info, moves);
+      list.append(el);
+    });
+  }
+
+  async function saveLinks(next, msg) {
+    try {
+      const data = await api("saveLinks", { links: next });
+      state.links = data.links;
+      renderLinks();
+      toast(msg);
+    } catch (e) {
+      toast("저장 못 했어요: " + e.message);
+    }
+  }
+
+  function move(i, dir) {
+    const next = state.links.slice();
+    const [item] = next.splice(i, 1);
+    next.splice(i + dir, 0, item);
+    saveLinks(next, "순서를 바꿨어요");
+  }
+
+  // ── 이미지 칸 (주소 입력 + 업로드) ──
+  function buildImageField(holder) {
+    holder.innerHTML = `
+      <div class="thumb"></div>
+      <div class="col">
+        <input type="text" placeholder="이미지 주소 (비워도 돼요)">
+        <div class="inline">
+          <label class="btn" style="flex:1">사진 올리기<input type="file" accept="image/*" hidden></label>
+          <button type="button" class="btn" data-clear>지우기</button>
+        </div>
+      </div>`;
+    const input = holder.querySelector("input[type=text]");
+    const thumb = holder.querySelector(".thumb");
+    const sync = () => {
+      thumb.style.backgroundImage = input.value ? `url("${imageURL(input.value).replace(/"/g, "%22")}")` : "";
+    };
+    input.addEventListener("input", sync);
+    holder.querySelector("[data-clear]").addEventListener("click", () => { input.value = ""; sync(); });
+    holder.querySelector("input[type=file]").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      try {
+        const { data, mimeType } = await shrink(file);
+        const res = await api("upload", { name: file.name, mimeType, data });
+        input.value = res.url;
+        sync();
+        toast("사진을 올렸어요");
+      } catch (err) {
+        toast("사진을 못 올렸어요: " + err.message);
+      }
+    });
+    holder.getValue = () => input.value.trim();
+    holder.setValue = (v) => { input.value = v || ""; sync(); };
+  }
+
+  // 올리기 전에 긴 변 1200px 이하로 줄이기
+  function shrink(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 1200;
+        const r = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * r);
+        c.height = Math.round(img.height * r);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        const url = c.toDataURL("image/webp", 0.88);
+        const mimeType = url.startsWith("data:image/webp") ? "image/webp" : "image/png";
+        URL.revokeObjectURL(img.src);
+        resolve({ mimeType, data: url.split(",")[1] });
+      };
+      img.onerror = () => reject(new Error("이미지를 읽지 못했어요"));
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
+  document.querySelectorAll("[data-img]").forEach(buildImageField);
+
+  // ── 링크 편집 창 ──
+  const editor = $("#editor");
+  const form = $("#editForm");
+  const imgField = form.querySelector('[data-img="image"]');
+
+  function openEditor(i) {
+    editingIndex = i;
+    const row = i >= 0 ? state.links[i] : { section: "", title: "", desc: "", url: "", image: "", show: "Y" };
+    $("#editTitle").textContent = i >= 0 ? "링크 수정" : "링크 추가";
+    $("#deleteBtn").hidden = i < 0;
+    form.url.value = row.url;
+    form.title.value = row.title;
+    form.desc.value = row.desc;
+    form.section.value = row.section;
+    form.show.checked = !/^(n|no|x|숨김)$/i.test(row.show || "");
+    imgField.setValue(row.image);
+    const secs = [...new Set(state.links.map((l) => l.section).filter(Boolean))];
+    $("#sections").innerHTML = secs.map((s) => `<option value="${s.replace(/"/g, "&quot;")}">`).join("");
+    editor.showModal();
+  }
+
+  $("#fetchBtn").addEventListener("click", async () => {
+    const url = form.url.value.trim();
+    if (!/^https?:\/\//.test(url)) { toast("링크 주소를 먼저 넣어주세요"); return; }
+    try {
+      const res = await api("preview", { url });
+      if (res.title && !form.title.value) form.title.value = res.title;
+      if (res.image) imgField.setValue(res.image);
+      toast(res.image || res.title ? "불러왔어요" : "이 사이트는 정보를 막아뒀어요. 사진을 직접 올려주세요");
+    } catch (e) {
+      toast("불러오지 못했어요");
+    }
+  });
+
+  form.addEventListener("submit", (e) => {
+    if (e.submitter && e.submitter.value === "cancel") return;
+    e.preventDefault();
+    const row = {
+      section: form.section.value.trim(),
+      title: form.title.value.trim(),
+      desc: form.desc.value.trim(),
+      url: form.url.value.trim(),
+      image: imgField.getValue(),
+      show: form.show.checked ? "Y" : "N",
+    };
+    const next = state.links.slice();
+    if (editingIndex >= 0) next[editingIndex] = row;
+    else {
+      // 같은 섹션이 있으면 그 섹션 맨 끝에, 없으면 맨 아래에
+      const last = row.section ? next.map((l) => l.section).lastIndexOf(row.section) : -1;
+      next.splice(last >= 0 ? last + 1 : next.length, 0, row);
+    }
+    editor.close();
+    saveLinks(next, editingIndex >= 0 ? "수정했어요" : "추가했어요");
+  });
+
+  $("#deleteBtn").addEventListener("click", () => {
+    if (editingIndex < 0) return;
+    if (!confirm(`'${state.links[editingIndex].title}' 링크를 삭제할까요?`)) return;
+    const next = state.links.slice();
+    next.splice(editingIndex, 1);
+    editor.close();
+    saveLinks(next, "삭제했어요");
+  });
+
+  // ── 디자인 ──
+  const design = $("#designForm");
+  const colorDefaults = { "배경 색": "#F0F0F3", "글자 색": "#1F1F23", "카드 색": "#FFFFFF" };
+
+  document.querySelectorAll("[data-color]").forEach((holder) => {
+    holder.innerHTML = '<input type="color"><input type="text" placeholder="#FFFFFF">';
+    const [picker, text] = holder.querySelectorAll("input");
+    picker.addEventListener("input", () => (text.value = picker.value.toUpperCase()));
+    text.addEventListener("input", () => { if (/^#[0-9a-f]{6}$/i.test(text.value)) picker.value = text.value; });
+    holder.getValue = () => text.value.trim();
+    holder.setValue = (v) => {
+      text.value = v || colorDefaults[holder.dataset.color];
+      if (/^#[0-9a-f]{6}$/i.test(text.value)) picker.value = text.value;
+    };
+  });
+
+  function fillDesign() {
+    const s = state.settings;
+    for (const el of design.elements) if (el.name) el.value = s[el.name] ?? el.value;
+    if (!s["글꼴"]) design["글꼴"].value = "Pretendard";
+    if (!s["글자 크기"]) design["글자 크기"].value = "보통";
+    if (!s["모서리"]) design["모서리"].value = "둥글게";
+    document.querySelectorAll("#designForm [data-img]").forEach((h) => h.setValue(s[h.dataset.img]));
+    document.querySelectorAll("[data-color]").forEach((h) => h.setValue(s[h.dataset.color]));
+  }
+
+  async function saveDesign() {
+    const settings = {};
+    for (const el of design.elements) if (el.name) settings[el.name] = el.value.trim();
+    document.querySelectorAll("#designForm [data-img]").forEach((h) => (settings[h.dataset.img] = h.getValue()));
+    document.querySelectorAll("[data-color]").forEach((h) => (settings[h.dataset.color] = h.getValue()));
+    try {
+      const data = await api("saveSettings", { settings });
+      state.settings = data.settings;
+      fillDesign();
+      toast("디자인을 저장했어요");
+    } catch (e) {
+      toast("저장 못 했어요: " + e.message);
+    }
+  }
+  design.addEventListener("submit", (e) => { e.preventDefault(); saveDesign(); });
+
+  if (!window.API_URL) {
+    $("#loginView").hidden = false;
+    $("#loginErr").textContent = "아직 서버 주소가 설정되지 않았어요";
+  } else if (password) enter();
+  else $("#loginView").hidden = false;
+</script>
+</body>
+</html>
