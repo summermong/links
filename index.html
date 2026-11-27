@@ -40,6 +40,11 @@
     --cover-a: #ffe1e6;
     --cover-b: #fff2f4;
   }
+  @font-face {
+    font-family: "NeoDunggeunmo Pro";
+    src: url("fonts/NeoDunggeunmoPro-Regular.woff") format("woff");
+    font-display: swap;
+  }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body {
@@ -192,8 +197,10 @@
     return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1200` : v;
   }
 
+  // 값이 문자열이면 구글 폰트, { local } 이면 레포의 fonts/ 폴더에 있는 글꼴
   const FONTS = {
     "pretendard": null,
+    "네오둥근모": { local: "NeoDunggeunmo Pro" },
     "고운돋움": "Gowun Dodum",
     "고운바탕": "Gowun Batang",
     "나눔고딕": "Nanum Gothic",
@@ -214,13 +221,16 @@
     if (/^#[0-9a-f]{3,8}$/i.test(cfg["배경 색"] || "")) {
       document.documentElement.style.setProperty("--bg", cfg["배경 색"]);
     }
-    const family = FONTS[(cfg["글꼴"] || "").trim().toLowerCase()];
-    if (family) {
+    const font = FONTS[(cfg["글꼴"] || "").trim().toLowerCase()];
+    if (font && font.local) {
+      document.body.style.fontFamily = `"${font.local}", Pretendard, sans-serif`;
+      document.body.style.fontSynthesis = "none"; // 굵기 하나뿐인 글꼴이 억지로 두꺼워져 뭉개지지 않게
+    } else if (font) {
       const link = document.createElement("link");
       link.rel = "stylesheet";
-      link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family)}:wght@400;700&display=swap`;
+      link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(font)}:wght@400;700&display=swap`;
       document.head.appendChild(link);
-      document.body.style.fontFamily = `"${family}", Pretendard, sans-serif`;
+      document.body.style.fontFamily = `"${font}", Pretendard, sans-serif`;
     }
     if ("이메일" in cfg) {
       const biz = document.getElementById("biz");
